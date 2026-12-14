@@ -9,6 +9,7 @@
 
 import re
 import sys
+
 from .models import FuzzyRule, FuzzySet
 
 

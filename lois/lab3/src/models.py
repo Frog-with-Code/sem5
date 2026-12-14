@@ -42,13 +42,6 @@ class FuzzySet:
                 return False
         return True
 
-    def __eq__(self, other: object) -> bool:
-        """Полное равенство двух фактов: имя предиката и само нечёткое множество."""
-
-        if not isinstance(other, FuzzySet):
-            return False
-        return self.pred_name == other.pred_name and self.has_same_fuzzy_set(other)
-
     def __str__(self) -> str:
         pairs = []
         for elem, deg in self.elements.items():

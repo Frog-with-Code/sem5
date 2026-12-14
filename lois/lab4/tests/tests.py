@@ -34,8 +34,8 @@ class TestInverseFuzzyInference(unittest.TestCase):
         kb1 = InverseKnowledgeBaseParser.parse_text(text_cons_first)
         kb2 = InverseKnowledgeBaseParser.parse_text(text_rule_first)
 
-        res1 = InverseFuzzyInferenceEngine(kb1).solve(verbose=False)
-        res2 = InverseFuzzyInferenceEngine(kb2).solve(verbose=False)
+        res1 = InverseFuzzyInferenceEngine(kb1).solve()
+        res2 = InverseFuzzyInferenceEngine(kb2).solve()
 
         self.assertTrue(res1.has_solution)
         self.assertEqual(
@@ -49,7 +49,7 @@ class TestInverseFuzzyInference(unittest.TestCase):
     def test_no_solution(self):
         text = "P\n\ny1 y2\n0.8 0.2\n\nx1 x2\n0.9 0.5\n0.7 0.1\n"
         kb = InverseKnowledgeBaseParser.parse_text(text)
-        res = InverseFuzzyInferenceEngine(kb).solve(verbose=False)
+        res = InverseFuzzyInferenceEngine(kb).solve()
         self.assertFalse(res.has_solution)
         self.assertEqual(res.solution_boxes, [])
         self.assertIn("∅", res.format_answer())
@@ -57,7 +57,7 @@ class TestInverseFuzzyInference(unittest.TestCase):
     def test_zero_consequent(self):
         text = "P\n\ny1 y2\n0 0\n\nx1 x2\n0.5 0\n0 0\n"
         kb = InverseKnowledgeBaseParser.parse_text(text)
-        res = InverseFuzzyInferenceEngine(kb).solve(verbose=False)
+        res = InverseFuzzyInferenceEngine(kb).solve()
         self.assertTrue(res.has_solution)
         self.assertEqual(res.greatest_solution, (Decimal(0), Decimal(1)))
         self.assertEqual(res.minimal_solutions, [(Decimal(0), Decimal(0))])
@@ -66,7 +66,7 @@ class TestInverseFuzzyInference(unittest.TestCase):
     def test_minimal_two_variable_non_cartesian(self):
         text = "A\n\ny1\n0.5\n\nx1 x2\n0.8 0.8\n"
         kb = InverseKnowledgeBaseParser.parse_text(text)
-        res = InverseFuzzyInferenceEngine(kb).solve(verbose=False)
+        res = InverseFuzzyInferenceEngine(kb).solve()
         self.assertTrue(res.has_solution)
         self.assertEqual(len(res.solution_boxes), 2)
         expected_answer = (

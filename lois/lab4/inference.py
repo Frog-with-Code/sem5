@@ -2,30 +2,17 @@
 # Индивидуальная практическая работа 2 по дисциплине ЛОИС
 # Выполнена студентами группы 421702 БГУИР Шумиловым Артемом Андреевичем, Пушистовой Екатериной Сергеевной, Ященко Александрой Вадимовной
 # Модуль алгоритма обратного нечёткого логического вывода (Вариант 1: max-min композиция, импликация Гёделя)
-# Версия 1.2 от 14.12.2026 (упрощена структура методов для построения блок-схем, убрана дублирующая проверка совместности)
+# Версия 1.3 от 14.12.2026 (печать хода решения вынесена из solve() в отдельный метод print_solution())
 #
 # Практикум по логическим основам интеллектуальных систем / В. В. Голенков и др. — Минск: БГУИР, 2011.
 # Sanchez E. Resolution of composite fuzzy relation equations // Information and Control. 1976. Vol. 30. P. 38–48.
 #########################################################################################################################################
 
-import math
 from decimal import Decimal
+import math
 
-from .models import (
-    CriticalEquation,
-    Interval,
-    InverseInferenceResult,
-    InverseKnowledgeBase,
-    SolutionBox,
-    format_decimal,
-)
-from .operations import (
-    ONE,
-    ZERO,
-    godel_implication,
-    max_min_composition_row,
-    t_norm_min,
-)
+from .models import *
+from .operations import *
 
 
 class InverseFuzzyInferenceEngine:
@@ -44,50 +31,50 @@ class InverseFuzzyInferenceEngine:
             return f"{self.kb.premise_name}\u0302"
         return f"{self.kb.premise_name}^"
 
-    def solve(self, verbose: bool = True) -> InverseInferenceResult:
-        """Основной сценарий обратного нечёткого логического вывода (Шаги 1–4)."""
-        if verbose:
-            self._print_input_and_system()
-
+    def solve(self) -> InverseInferenceResult:
+        """Основной алгоритм обратного нечёткого логического вывода (Шаги 1–4)."""
         # Шаг 1: вычисление наибольшего потенциального решения Â(x)
         greatest = self._compute_greatest_solution()
-        if verbose:
-            self._print_step1_greatest(greatest)
 
         # Шаг 2: подстановка Â в систему и проверка совместности (теорема Санчеса)
         substituted = [
             max_min_composition_row(row, greatest) for row in self.kb.rule_matrix
         ]
-        if verbose:
-            self._print_step2_substitution(greatest, substituted)
-
         if substituted != self.kb.consequent_degrees:
-            result = self._build_result(greatest=greatest, has_solution=False)
-            if verbose:
-                self._print_step4_result(result)
-            return result
+            return self._build_result(greatest=greatest, has_solution=False)
 
         # Шаг 3: поиск критических переменных для уравнений с B(y_j) > 0
         critical_eqs = self._form_critical_equations(greatest)
-        if verbose:
-            self._print_step3_critical(critical_eqs)
 
         # Шаг 4: поиск всех Парето-минимальных нижних границ и формирование интервалов
         raw_combinations = math.prod(len(eq.var_indices) for eq in critical_eqs)
         minimal_solutions = self._find_minimal_solutions(critical_eqs)
         boxes = self._build_solution_boxes(minimal_solutions, greatest)
 
-        result = self._build_result(
+        return self._build_result(
             greatest=greatest,
             has_solution=True,
             minimal_solutions=minimal_solutions,
             boxes=boxes,
             raw_combinations=raw_combinations,
         )
-        if verbose:
-            self._print_step4_result(result)
 
-        return result
+    def print_solution(self, result: InverseInferenceResult) -> None:
+        """Выводит в консоль исходные данные, все шаги решения и итоговый ответ."""
+        greatest = result.greatest_solution
+        substituted = [
+            max_min_composition_row(row, greatest) for row in self.kb.rule_matrix
+        ]
+
+        self._print_input_and_system()
+        self._print_step1_greatest(greatest)
+        self._print_step2_substitution(greatest, substituted)
+
+        if result.has_solution:
+            critical_eqs = self._form_critical_equations(greatest)
+            self._print_step3_critical(critical_eqs)
+
+        self._print_step4_result(result)
 
     def _build_result(
         self,
@@ -116,7 +103,8 @@ class InverseFuzzyInferenceEngine:
                 imp_val = godel_implication(
                     self.kb.rule_matrix[j][i], self.kb.consequent_degrees[j]
                 )
-                bound = min(bound, imp_val)
+                if imp_val < bound:
+                    bound = imp_val
             upper_bounds.append(bound)
         return tuple(upper_bounds)
 
@@ -292,8 +280,8 @@ class InverseFuzzyInferenceEngine:
             if b_j == ZERO:
                 print(f"  {y}: любое (B({y}) = 0.0000)")
             else:
-                elements = ", ".join(self.kb.first_domain[i] for i in crit_by_row[j])
-                print(f"  {y}: {{{elements}}}")
+                elems = ", ".join(self.kb.first_domain[i] for i in crit_by_row[j])
+                print(f"  {y}: {{{elems}}}")
 
     @staticmethod
     def _print_step4_result(result: InverseInferenceResult) -> None:

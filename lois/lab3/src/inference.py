@@ -68,7 +68,7 @@ class DirectFuzzyInferenceEngine:
         iteration = 1
         while True:
             print(f"\n--- Итерация прямого вывода №{iteration} ---")
-            new_facts_in_iteration: list[FuzzySet] = []
+            new_fact_num = 0
 
             for rule in self.rules:
                 if not rule.relation_matrix:
@@ -82,11 +82,11 @@ class DirectFuzzyInferenceEngine:
                     new_fact = self._apply_rule(fact, rule)
                     # Проверяем новизну факта именно для данного целевого понятия (консеквента)
                     if new_fact and not self._is_already_known(new_fact, rule):
-                        new_facts_in_iteration.append(new_fact)
+                        new_fact_num += 1
                         self.known_facts.append(new_fact)
                         self.derived_facts.append(new_fact)
 
-                        print(f"[+] ВЫВЕДЕН НОВЫЙ ФАКТ!")
+                        print("[+] ВЫВЕДЕН НОВЫЙ ФАКТ!")
                         print(f"    Правило:           {rule}")
                         print(f"    Использован факт:  {fact}")
                         print(f"    Результат:         {new_fact}\n")
@@ -96,7 +96,7 @@ class DirectFuzzyInferenceEngine:
                         print(f"    Использован факт:  {fact}")
                         print(f"    Полученный факт:   {new_fact}")
 
-            if not new_facts_in_iteration:
+            if new_fact_num == 0:
                 print(
                     "[*] Достигнута точка останова: новых фактов не выведено (множество знаний замкнуто)."
                 )
@@ -130,7 +130,7 @@ class DirectFuzzyInferenceEngine:
 
     def _apply_rule(self, fact_a_prime: FuzzySet, rule: FuzzyRule) -> FuzzySet | None:
         """
-        Применение обобщенного Модус Поненс (GMP):
+        Применение обобщенного Модус Поненс:
         B'(y) = sup_x min(A'(x), R(x, y))
         """
 
@@ -146,8 +146,7 @@ class DirectFuzzyInferenceEngine:
                     r_val = rule.relation_matrix[(x, y)]
                     a_val = fact_a_prime.elements[x]
                     conj_val = t_norm_min(a_val, r_val)
-                    if conj_val > max_val:
-                        max_val = conj_val
+                    max_val = max(max_val, conj_val)
             b_prime_dict[y] = round(max_val, 4)
 
         # Формируем имя выведенного факта и связываем его с базовым понятием заключения
@@ -168,8 +167,7 @@ class DirectFuzzyInferenceEngine:
         """
 
         for f in self.known_facts:
-            f_base = f.base_pred
-            if f_base == rule.cons_pred and f.has_same_fuzzy_set(candidate):
+            if f.has_same_fuzzy_set(candidate):
                 return True
         return False
 

@@ -57,7 +57,8 @@ def main() -> None:
         return
 
     engine = InverseFuzzyInferenceEngine(kb)
-    engine.solve(verbose=True)
+    result = engine.solve()
+    engine.print_solution(result)
 
 
 if __name__ == "__main__":
