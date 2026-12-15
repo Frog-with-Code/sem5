@@ -62,8 +62,6 @@ class InverseKnowledgeBase:
     first_domain: list[str]
     second_domain: list[str]
     consequent_degrees: list[Decimal]
-    # Матрица правила размера m x n:
-    # rule_matrix[j][i] = R(first_domain[i], second_domain[j])
     rule_matrix: list[list[Decimal]]
 
     @property

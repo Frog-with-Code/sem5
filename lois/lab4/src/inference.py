@@ -8,8 +8,8 @@
 # Sanchez E. Resolution of composite fuzzy relation equations // Information and Control. 1976. Vol. 30. P. 38–48.
 #########################################################################################################################################
 
-from decimal import Decimal
 import math
+from decimal import Decimal
 
 from .models import *
 from .operations import *
@@ -46,7 +46,7 @@ class InverseFuzzyInferenceEngine:
         # Шаг 3: поиск критических переменных для уравнений с B(y_j) > 0
         critical_eqs = self._form_critical_equations(greatest)
 
-        # Шаг 4: поиск всех Парето-минимальных нижних границ и формирование интервалов
+        # Шаг 4: поиск всех нижних границ и формирование интервалов
         raw_combinations = math.prod(len(eq.var_indices) for eq in critical_eqs)
         minimal_solutions = self._find_minimal_solutions(critical_eqs)
         boxes = self._build_solution_boxes(minimal_solutions, greatest)
@@ -103,8 +103,7 @@ class InverseFuzzyInferenceEngine:
                 imp_val = godel_implication(
                     self.kb.rule_matrix[j][i], self.kb.consequent_degrees[j]
                 )
-                if imp_val < bound:
-                    bound = imp_val
+                bound = min(bound, imp_val)
             upper_bounds.append(bound)
         return tuple(upper_bounds)
 

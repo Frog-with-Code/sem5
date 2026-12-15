@@ -10,9 +10,9 @@
 import unittest
 from decimal import Decimal
 
-from ..inference import InverseFuzzyInferenceEngine
-from ..operations import max_min_composition
-from ..parser import InverseKnowledgeBaseParser
+from src.inference import InverseFuzzyInferenceEngine
+from src.operations import max_min_composition
+from src.parser import InverseKnowledgeBaseParser
 
 
 class TestInverseFuzzyInference(unittest.TestCase):
